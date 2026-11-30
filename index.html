@@ -186,7 +186,8 @@ ul.clean li::before{content:"";position:absolute;left:0;top:.62em;width:7px;heig
 .hero h1{max-width:16ch}
 .hero .roles{display:flex;flex-wrap:wrap;gap:8px}
 .hero-art{position:relative;aspect-ratio:1/1;max-width:460px;width:100%;justify-self:end}
-.hero-meta{display:flex;flex-wrap:wrap;gap:28px;font-size:14px}
+.hero-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;max-width:640px;font-size:14px;align-items:start}
+@media (max-width:560px){.hero-meta{grid-template-columns:minmax(0,1fr)}}
 .hero-meta div b{display:block;color:var(--ink);font-size:15px}
 .hero-meta div span{color:var(--muted)}
 
@@ -646,8 +647,7 @@ body.lb-open{overflow:hidden}
         <div class="hero-meta" data-r>
           <div><b>My role</b><span>UI/UX designer, end-to-end owner</span></div>
           <div><b>Research</b><span>1,125 client entries audited</span></div>
-          <div><b>Impact</b><span>Weekly reporting cut from ~2.5 h to zero</span></div>
-          <div><b>Team</b><span>Me and two supporting colleagues</span></div>
+          <div><b>Impact</b><span>Weekly reporting cut from ~2.5&nbsp;h to zero</span></div>
         </div>
         <div data-r><button class="btn" data-go="process">Start the story <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>
       </div>

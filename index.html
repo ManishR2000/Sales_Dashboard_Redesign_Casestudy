@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pre-sales dashboard redesign · UX case study</title>
-<meta name="description" content="UX case study: redesigning how a pre-sales team records work and reads performance at HTC Global Services.">
+<meta name="description" content="UX case study: redesigning how a pre-sales team records work and reads performance.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -26,11 +26,11 @@
   color-scheme:light;
 }
 *,*::before,*::after{box-sizing:inherit}
-html,body{height:100%;margin:0}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0}
+html{scroll-padding-top:calc(63px + env(safe-area-inset-top,0px));scroll-behavior:smooth}
 body{
   font-family:var(--font);color:var(--body);background:var(--bg);
-  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow:hidden;
+  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;
   transition:background-color .8s ease-out,color .8s ease-out;
 }
 body.is-dark{
@@ -113,12 +113,25 @@ body.is-dark .edge.next::before{background:linear-gradient(270deg,rgba(240,86,12
 }
 
 /* ---------- slides ---------- */
-.deck{position:fixed;inset:0;z-index:1}
-.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
-  padding:calc(92px + env(safe-area-inset-top,0px)) max(104px,5vw) calc(76px + env(safe-area-inset-bottom,0px));
-  opacity:0;visibility:hidden;transition:opacity .6s ease-out,visibility 0s linear .6s}
-.slide.is-active{opacity:1;visibility:visible;transition:opacity .6s ease-out,visibility 0s}
-.wrap{max-width:1180px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:clamp(22px,3vw,36px)}
+.deck{position:relative;z-index:1}
+.slide{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;
+  padding:calc(100px + env(safe-area-inset-top,0px)) clamp(20px,5vw,72px) 64px}
+.slide+.slide{padding-top:72px}
+.slide:focus{outline:none}
+.edge,.hint{display:none!important}
+.deck .slide.pin{display:block;padding-top:0;padding-bottom:0}
+.slide.pin>.wrap{position:sticky;justify-content:flex-start;padding:84px 0 44px}
+.pin-dots{display:none}
+.try-hint{display:inline-flex;align-items:center;gap:8px;width:fit-content;margin-top:2px;padding:7px 14px 7px 10px;border-radius:999px;background:var(--chip);color:var(--chip-ink);font-size:13.5px;font-weight:700;line-height:1.35}
+.try-hint svg{width:18px;height:18px;flex:none;animation:tap 2.4s ease-in-out infinite}
+.try-hint small{font:inherit;font-weight:600;opacity:.75}
+@keyframes tap{0%,60%,100%{transform:none}70%{transform:translateY(-3px)}80%{transform:translateY(1px)}}
+.slide.pin .try-hint.alt{display:none}
+.slide.pin .pin-dots{display:flex;position:absolute;left:50%;bottom:16px;transform:translateX(-50%);gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--muted)}
+.pin-dots i{width:8px;height:8px;border-radius:50%;background:var(--line);transition:background-color .3s,width .3s var(--ease)}
+.pin-dots i.on{width:22px;border-radius:4px;background:var(--grad)}
+.pin-dots span{margin-left:6px}
+.wrap{max-width:1180px;margin:0 auto;width:100%;display:flex;flex-direction:column;justify-content:center;gap:clamp(22px,3vw,36px)}
 .head{max-width:1000px;display:flex;flex-direction:column;gap:14px}
 .kicker{font-size:14px;font-weight:700;color:var(--chip-ink);letter-spacing:.01em}
 h1,h2,h3,h4{color:var(--ink);margin:0;font-weight:800;letter-spacing:-.035em}
@@ -267,6 +280,7 @@ blockquote cite{display:block;margin-top:6px;font-style:normal;font-size:12.5px;
 .persona dt{font-weight:800;color:var(--ink);font-size:13px}
 .persona dd{margin:0}
 .persona .more[hidden]{display:none}
+@media (min-width:721px){.persona .toggle{display:none!important}.persona .more[hidden]{display:block!important}}
 .method{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
 /* ===== slide: direction (traceability) ===== */
@@ -541,7 +555,9 @@ body.lb-open{overflow:hidden}
   .review-row{grid-template-columns:1fr 1fr 1fr}
   .review-row h3{grid-column:1/-1}
   .brand span{display:none}
-  .slide{padding-left:20px;padding-right:20px}
+  .slide{padding-left:20px;padding-right:20px;min-height:0;padding-bottom:48px}
+  .slide+.slide{padding-top:56px}
+  #intro{min-height:100svh}
   .wrap{justify-content:flex-start}
   .personas,.choices,.real,.outcome-low,.ai-cols,.example,.compare-notes,.role-split{grid-template-columns:1fr}
   .rc{grid-template-columns:1fr 1fr;grid-template-rows:auto;min-height:0}
@@ -589,11 +605,12 @@ body.lb-open{overflow:hidden}
   .w>span{transform:none}
   [data-r]{opacity:1;transform:none}
   .shot .media{transform:none}
+  html{scroll-behavior:auto}
 }
 </style>
 </head>
 <body class="is-dark">
-<a class="skip" href="#deck">Skip to the presentation</a>
+<a class="skip" href="#deck">Skip to the case study</a>
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i></div>
 <div class="cursor-glow" aria-hidden="true"></div>
 
@@ -610,12 +627,8 @@ body.lb-open{overflow:hidden}
     <div class="act-now" aria-hidden="true"></div>
     <div class="counter" aria-live="polite"><b id="cur">01</b><span> / <i id="tot" style="font-style:normal">15</i></span></div>
   </div>
-  <div class="progress" role="progressbar" aria-label="Presentation progress" aria-valuemin="1" aria-valuemax="15" aria-valuenow="1"><i></i></div>
+  <div class="progress" role="progressbar" aria-label="Reading progress" aria-valuemin="1" aria-valuemax="15" aria-valuenow="1"><i></i></div>
 </header>
-
-<button class="edge prev" aria-label="Previous slide"><span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></span></button>
-<button class="edge next" aria-label="Next slide"><span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></span></button>
-<div class="hint" aria-hidden="true"><span class="mouse">Click the edges, use ← →, or swipe</span><span class="touch">Swipe or tap the arrows</span></div>
 
 <main class="deck" id="deck" tabindex="-1">
 
@@ -624,7 +637,7 @@ body.lb-open{overflow:hidden}
   <div class="wrap">
     <div class="hero">
       <div class="head" style="gap:22px">
-        <p class="kicker" data-r>An internal enterprise tool at HTC Global Services</p>
+        <p class="kicker" data-r>An internal enterprise tool for a global IT services company</p>
         <h1 class="split">Redesigning how a pre-sales team records work and reads performance</h1>
         <p class="lede" data-r>A long request form, a weekly Excel export and a hand-rebuilt HTML report became one connected product for Sales, Graphics and leadership.</p>
         <div class="roles" data-r>
@@ -632,7 +645,8 @@ body.lb-open{overflow:hidden}
         </div>
         <div class="hero-meta" data-r>
           <div><b>My role</b><span>UI/UX designer, end-to-end owner</span></div>
-          <div><b>Ownership</b><span>About 80% of the project</span></div>
+          <div><b>Research</b><span>1,125 client entries audited</span></div>
+          <div><b>Impact</b><span>Weekly reporting cut from ~2.5 h to zero</span></div>
           <div><b>Team</b><span>Me and two supporting colleagues</span></div>
         </div>
         <div data-r><button class="btn" data-go="process">Start the story <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>
@@ -959,7 +973,7 @@ body.lb-open{overflow:hidden}
       <div class="stat-card glass" data-r><div class="odo" data-odo="0" data-suffix="h" aria-label="0 hours"></div><h3>Weekly reporting, fully automated</h3><p>Manual export and rebuild went from ~2–2.5 h to nothing. The dashboard is live.</p></div>
       <div class="stat-card glass" data-r><div class="odo" data-odo="90" data-prefix="~" data-suffix="%" aria-label="About 90 percent"></div><h3>Less admin effort</h3><p>From hours of building reports to ~15 min reviewing new names.</p></div>
       <div class="stat-card glass" data-r><div class="odo" data-odo="40" data-suffix="%" aria-label="40 percent"></div><h3>Faster request creation</h3><p>From ~10 min to ~6 min per request.</p></div>
-      <div class="stat-card glass" data-r><div class="odo" data-odo="297" aria-label="297"></div><h3>Duplicate client entries removed</h3><p>A 26% leaner client list. Names are now picked, never typed.</p></div>
+      <div class="stat-card glass" data-r><div class="odo" data-odo="297" aria-label="297"></div><h3>Surplus client entries removed</h3><p>A 26% leaner client list. Names are now picked, never typed.</p></div>
     </div>
     <div class="outcome-low">
       <div class="gcard glass" data-r>
@@ -1027,7 +1041,7 @@ body.lb-open{overflow:hidden}
       </div>
       <div style="display:grid;gap:12px">
         <div class="ai-cols">
-          <div class="glass" data-r><h3>What I owned</h3><ul class="clean"><li>Framing the problem</li><li>Every design decision</li><li>Layouts that solve the user problem, on HTC’s design system</li></ul></div>
+          <div class="glass" data-r><h3>What I owned</h3><ul class="clean"><li>Framing the problem</li><li>Every design decision</li><li>Layouts that solve the user problem, on the company’s design system</li></ul></div>
           <div class="glass" data-r><h3>Where AI sped me up</h3><ul class="clean"><li>Sorting interview notes into themes</li><li>6–8 layout variations in minutes</li><li>Clearer wording options</li><li>Checking files for spelling and missing screens</li></ul></div>
           <div class="glass" data-r><h3>How I stayed in control</h3><ul class="clean"><li>Detailed briefs: main card, secondary card, layout flow</li><li>Read every synthesis line against the original feedback</li><li>Kept only what fit my reasoning</li></ul></div>
         </div>
@@ -1058,7 +1072,7 @@ body.lb-open{overflow:hidden}
     </div>
   </div>
   <div class="lb-body">
-    <div class="lb-stage" id="lbStage"><img id="lbImg" alt=""></div>
+    <div class="lb-stage" id="lbStage"><img id="lbImg" alt="Enlarged screen from the case study"></div>
     <button class="lb-nav prev" id="lbPrev" aria-label="Previous screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
     <button class="lb-nav next" id="lbNext" aria-label="Next screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
   </div>
@@ -1321,6 +1335,7 @@ function tablist(list,items,onSelect,opts={}){
   }
   list.setAttribute("role","tablist"); list.setAttribute("aria-orientation",orient);
   select(opts.start||0,false);
+  list._select=select; list._items=items;
   return select;
 }
 const iconFor={
@@ -1404,7 +1419,7 @@ const lockAll=()=>LOCKS.forEach(f=>f());
 // people
 (function(){
   const box=$("#personas");
-  const wide=window.innerWidth>1080;
+  const wide=false; // collapsed on phones; CSS shows them open on wider screens
   box.innerHTML=PERSONAS.map((p,i)=>`<article class="persona glass pad" data-r>
     <div class="who">${iconFor[p.icon]}<div><b>${p.name}</b><span>${p.role}</span></div></div>
     <q>${p.quote}</q>
@@ -1622,77 +1637,121 @@ function stagger(slide){
 /* =========================================================
    NAVIGATION
    ========================================================= */
+// hints that tell readers a section can be explored by selecting, or skipped by scrolling
+{ const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5V9a1.5 1.5 0 0 1 3 0v2"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.9-2.6L4 14.6a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg>';
+  const HINTS=[
+    ["process","Select each phase to see what I did",1],
+    ["problem","Select each symptom to see its evidence",1],
+    ["evidence","Switch between the two tabs",1],
+    ["direction","Select any item to trace its path",0],
+    ["decisions","Open each card for my reasoning, and switch L1 to L3",0],
+    ["turning-points","Select each moment on the curve",1],
+    ["structure","Select each role to walk its flow",1],
+    ["testing","Switch Before and After on each card",0],
+    ["final-design","Select each screen: Dashboard, Sales, Graphics, Admin",0],
+    ["learnings","Select each stage to read what I learned",0]];
+  HINTS.forEach(([id,text,alt])=>{ const h=document.getElementById(id)&&document.getElementById(id).querySelector(".head"); if(!h) return;
+    const p=document.createElement("p"); p.className="try-hint"+(alt?" alt":""); p.setAttribute("data-r","");
+    p.innerHTML=ICON+"<span>"+text+" <small>· or keep scrolling</small></span>"; h.appendChild(p); }); }
+
 const slides=$$(".slide"), total=slides.length;
-const cur=$("#cur"), tot=$("#tot"), bar=$(".progress i"), pbar=$(".progress"), prev=$(".edge.prev"), next=$(".edge.next"), actNow=$(".act-now");
+const cur=$("#cur"), tot=$("#tot"), bar=$(".progress i"), pbar=$(".progress"), actNow=$(".act-now");
 const acts=$$(".act");
 tot.textContent=String(total).padStart(2,"0"); pbar.setAttribute("aria-valuemax",total);
 let index=-1;
-slides.forEach(s=>{stagger(s); s.inert=true;});
+slides.forEach(s=>{stagger(s); s.setAttribute("tabindex","-1");});
 
-function go(i,opts={}){
-  i=Math.max(0,Math.min(total-1,i));
+// play each section's reveal the first time it scrolls into view
+function reveal(s){
+  if(s.classList.contains("is-active")) return;
+  s.classList.add("is-active");
+  requestAnimationFrame(()=>{ if(s.id==="direction") Trace.draw(); if(s.id==="turning-points") TP.place();
+    const jc=$(".journey .curve"); if(jc&&s.id==="evidence"&&!$("#ev-journey").hidden) jc.classList.add("drawn"); });
+}
+if("IntersectionObserver" in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ reveal(e.target); io.unobserve(e.target); } }),{rootMargin:"0px 0px -12% 0px"});
+  slides.forEach(s=>io.observe(s));
+} else slides.forEach(reveal);
+
+// numbers, bars and funnels roll only once they are actually on screen
+{ const nums=$$(".odo,.bar-pair,.funnel");
+  if("IntersectionObserver" in window){
+    const no=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ playNumbers(e.target,true); no.unobserve(e.target); } }),{threshold:0.6});
+    nums.forEach(n=>no.observe(n));
+  } else nums.forEach(n=>playNumbers(n,true)); }
+
+// the section under the middle of the screen sets the theme, counter and active act
+function setCurrent(i){
   if(i===index) return;
-  const old=slides[index];
-  if(old){ old.classList.remove("is-active"); old.inert=true; playNumbers(old,false); if(old.id==="turning-points") TP.resetBg(); }
+  const old=slides[index]; if(old&&old.id==="turning-points") TP.resetBg();
   index=i; const s=slides[i];
   document.body.classList.toggle("is-dark",s.hasAttribute("data-dark"));
-  s.inert=false; s.scrollTop=0;
-  if(s.id==="turning-points"&&typeof TP!=="undefined") TP.select(opts.dir<0?TP.count-1:0,false);
-  void s.offsetWidth;
-  requestAnimationFrame(()=>{ s.classList.add("is-active"); requestAnimationFrame(()=>{ playNumbers(s,true); if(s.id==="direction") Trace.draw(); if(s.id==="turning-points") TP.place(); }); });
-  cur.textContent=String(i+1).padStart(2,"0");
-  bar.style.width=((i+1)/total*100)+"%"; pbar.setAttribute("aria-valuenow",i+1);
-  prev.hidden=i===0; next.hidden=i===total-1;
+  cur.textContent=String(i+1).padStart(2,"0"); pbar.setAttribute("aria-valuenow",i+1);
   const act=s.dataset.act; actNow.textContent=act;
   acts.forEach(a=>a.setAttribute("aria-current",String(a.textContent===act)));
-  if(!opts.fromHash){ try{ history.replaceState(null,"","#"+s.id); }catch(e){} }
-  if(opts.focus) s.focus({preventScroll:true});
-  // keep the journey curve drawn if its tab is open
-  const jc=$(".journey .curve"); if(jc&&s.id==="evidence"&&!$("#ev-journey").hidden){jc.classList.add("drawn");}
+  if(s.id==="turning-points"){ TP.place(); TP.select(TP.cur,false); }
+  try{ history.replaceState(null,"",i===0?location.pathname+location.search:"#"+s.id); }catch(e){}
 }
-const byHash=()=>{const id=decodeURIComponent(location.hash.slice(1)); const k=slides.findIndex(s=>s.id===id); return k<0?0:k;};
-slides.forEach(s=>s.setAttribute("tabindex","-1"));
-
-// on the turning-points slide, next/prev walk through the four moments before leaving the slide
-function step(dir){
-  const s=slides[index];
-  if(s&&s.id==="turning-points"){
-    const k=TP.cur+dir;
-    if(k>=0&&k<TP.count){ TP.select(k,true); return; }
-  }
-  go(index+dir,{dir});
+let ticking=false;
+function onScroll(){
+  ticking=false;
+  const mid=innerHeight*0.45; let k=0;
+  slides.forEach((s,i)=>{ if(s.getBoundingClientRect().top<=mid) k=i; });
+  setCurrent(k); updatePins();
+  const max=document.documentElement.scrollHeight-innerHeight;
+  bar.style.width=(max>0?Math.min(100,scrollY/max*100):100)+"%";
 }
-prev.addEventListener("click",()=>step(-1));
-next.addEventListener("click",()=>step(1));
-$$("[data-go]").forEach(b=>b.addEventListener("click",()=>{const k=slides.findIndex(s=>s.id===b.dataset.go); if(k>-1) go(k,{focus:!b.classList.contains("act")});}));
-window.addEventListener("hashchange",()=>go(byHash(),{fromHash:true}));
+window.addEventListener("scroll",()=>{ if(!ticking){ ticking=true; requestAnimationFrame(onScroll); } },{passive:true});
 
-document.addEventListener("keydown",e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey) return;
-  const t=e.target;
-  if(t.closest&&(t.closest('[role="tablist"]')||t.closest("input,textarea,select"))&&/Arrow|Home|End/.test(e.key)) return;
-  if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();step(1);}
-  else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();step(-1);}
-  else if((e.key==="Home"||e.key==="End")&&!(t.closest&&t.closest("input,textarea"))){e.preventDefault();go(e.key==="Home"?0:total-1);}
-});
+// sections that hold still while scrolling steps through their tabs
+const PINS=[["process",".dd"],["problem",".rc"],["evidence",'[aria-label="Evidence"]'],["turning-points","#tpMarks"],["structure","#roleTabs"]]
+  .map(([id,sel])=>{const s=document.getElementById(id), l=s&&s.querySelector(sel); if(!(s&&l&&l._select)) return null;
+    const w=s.querySelector(".wrap"), n=l._items.length, dots=document.createElement("div");
+    dots.className="pin-dots"; dots.setAttribute("aria-hidden","true");
+    dots.innerHTML=Array.from({length:n},()=>"<i></i>").join("")+"<span>Keep scrolling</span>"; w.appendChild(dots);
+    return {s,l,w,n,dots,last:-1,on:false};}).filter(Boolean);
+const STEP_PX=100; // scroll distance per step: about one mouse-wheel notch
+function setDots(p,i){ $$("i",p.dots).forEach((d,k)=>d.classList.toggle("on",k===i)); p.dots.lastElementChild.textContent=i<p.n-1?"Keep scrolling":"Continue down"; }
+function layoutPins(){
+  const H=innerHeight;
+  PINS.forEach(p=>{
+    p.s.classList.remove("pin"); p.s.style.height=""; p.w.style.top=""; p.w.style.minHeight=""; p.w.style.paddingTop="";
+    if(innerWidth<720){ p.on=false; return; }
+    p.s.classList.add("pin");
+    const keep=p.last<0?0:p.last; let hmax=0;
+    for(let i=0;i<p.n;i++){ p.l._select(i,false); hmax=Math.max(hmax,p.w.offsetHeight); }
+    p.l._select(keep,false);
+    const lt=Math.min(p.l.getBoundingClientRect().top,...$$("*",p.l).map(e=>e.getBoundingClientRect()).filter(r=>r.height>0&&r.width>0).map(r=>r.top))-p.w.getBoundingClientRect().top;
+    if(hmax<H){ p.on=true; p.w.style.paddingTop=(84+(H-hmax)/2)+"px"; p.w.style.minHeight=H+"px"; p.top=0; hmax=H; }
+    else {
+      // when taller than the screen, hold it so the tabs stay just under the top bar
+      p.top=Math.min(0,Math.max(H-hmax,92-lt));
+      if(hmax+p.top>H+140){ p.s.classList.remove("pin"); p.on=false; return; }
+      p.on=true; p.w.style.minHeight=hmax+"px";
+    }
+    p.w.style.top=p.top+"px"; p.extra=p.n*STEP_PX; p.s.style.height=(hmax+p.extra)+"px";
+    setDots(p,keep);
+  });
+}
+function updatePins(){
+  PINS.forEach(p=>{ if(!p.on) return;
+    const r=p.s.getBoundingClientRect(), prog=Math.max(0,Math.min(.9999,(p.top-r.top)/p.extra)), i=Math.floor(prog*p.n);
+    if(i!==p.last){ p.last=i; p.l._select(i,false); setDots(p,i); } });
+}
+// a click on a tab moves the page to that step, so scrolling carries on from there
+PINS.forEach(p=>p.l._items.forEach((it,i)=>it.addEventListener("click",()=>{ if(!p.on) return;
+  const y=scrollY+p.s.getBoundingClientRect().top-p.top+(i+.5)/p.n*p.extra; p.last=i; setDots(p,i); window.scrollTo({top:y,behavior:"auto"}); })));
 
-let sx=0,sy=0,st=null;
-const deck=$("#deck");
-deck.addEventListener("touchstart",e=>{const p=e.changedTouches[0];sx=p.clientX;sy=p.clientY;st=e.target;},{passive:true});
-deck.addEventListener("touchend",e=>{
-  if(st&&st.closest(".no-swipe")) return;
-  const p=e.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy;
-  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5) step(dx<0?1:-1);
-},{passive:true});
+function scrollToSection(id,focus){
+  const s=document.getElementById(id); if(!s) return;
+  s.scrollIntoView({behavior:reduce.matches?"auto":"smooth",block:"start"});
+  if(focus) s.focus({preventScroll:true});
+}
+$$("[data-go]").forEach(b=>b.addEventListener("click",()=>scrollToSection(b.dataset.go,!b.classList.contains("act"))));
 
-// let the mouse wheel scroll the slide even when the pointer is over an edge zone
-[prev,next].forEach(z=>z.addEventListener("wheel",e=>{ const s=slides[index]; if(s){ s.scrollTop+=e.deltaY; } },{passive:true}));
-// one-time peek so people discover the clickable edges
-if(!reduce.matches){ setTimeout(()=>{ document.body.classList.add("peek"); setTimeout(()=>document.body.classList.remove("peek"),1500); },900); }
-
-let rt; window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{lockAll();Trace.draw();TP.place();},150);});
-lockAll();
-if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{lockAll();Trace.draw();});
+let rt; window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{lockAll();layoutPins();Trace.draw();TP.place();onScroll();},150);});
+lockAll(); layoutPins();
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{lockAll();layoutPins();Trace.draw();onScroll();});
 
 /* =========================================================
    CURSOR EFFECT: a soft glow trails the pointer
@@ -1740,12 +1799,12 @@ const LB=(function(){
     group=GROUPS.find(g=>g.includes(t))||[t]; last=document.activeElement;
     show(group.indexOf(t));
     lb.classList.add("open"); lb.setAttribute("aria-hidden","false"); document.body.classList.add("lb-open");
-    $("#deck").inert=true; $$(".edge,.topbar").forEach(n=>n.inert=true);
+    $("#deck").inert=true; $$(".topbar").forEach(n=>n.inert=true);
     btnClose.focus({preventScroll:true});
   }
   function close(){
     lb.classList.remove("open","whole"); lb.setAttribute("aria-hidden","true"); document.body.classList.remove("lb-open");
-    $("#deck").inert=false; $$(".edge,.topbar").forEach(n=>n.inert=false);
+    $("#deck").inert=false; $$(".topbar").forEach(n=>n.inert=false);
     if(last&&last.focus) last.focus({preventScroll:true});
   }
   btnPrev.addEventListener("click",()=>show(i-1));
@@ -1778,7 +1837,9 @@ const LB=(function(){
   return {open,close,isOpen};
 })();
 
-go(byHash(),{fromHash:true});
+{ const id=decodeURIComponent(location.hash.slice(1)); const t=id&&document.getElementById(id);
+  if(!(t&&t.classList.contains("slide"))) onScroll();
+  if(t&&t.classList.contains("slide")){ const jump=()=>{ t.scrollIntoView({block:"start"}); onScroll(); }; jump(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(jump); } }
 })();
 </script>
 </body>

@@ -304,6 +304,8 @@ blockquote cite{display:block;margin-top:6px;font-style:normal;font-size:12.5px;
 .btn.sm svg{width:14px;height:14px}
 .proto-link{text-decoration:none;width:fit-content}
 .proto-link svg:first-child{color:var(--orchid)}
+.proto-links{display:flex;flex-wrap:wrap;gap:10px}
+.proto-link.live,.proto-link.live svg:first-child{color:#fff}
 
 /* ===== slide: decisions ===== */
 .decisions{display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(16px,2.4vw,28px);align-items:start}
@@ -906,7 +908,7 @@ body.lb-open{overflow:hidden}
     <div class="head">
       <h2 class="split">The final design: shared reporting, focused tasks</h2>
       <p class="lede" data-r>Leaders scan health and drill into the work behind a number. Each role gets a screen built for its own job.</p>
-      <div data-r><a class="btn ghost sm proto-link" href="https://www.figma.com/proto/aR98361vWmfGRVYaOttGU4/Pre-Sales-Dashboard-Hi-Fidelity?node-id=472-3612&amp;p=f&amp;t=jyFs7vi28x9gA9Ke-1&amp;scaling=min-zoom&amp;content-scaling=fixed&amp;page-id=472%3A3556&amp;starting-point-node-id=472%3A3612&amp;show-proto-sidebar=1" target="_blank" rel="noopener noreferrer" aria-label="Open the interactive Figma prototype (opens in a new tab)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg>Open the interactive prototype<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div>
+      <div class="proto-links" data-r><a class="btn sm proto-link live" href="https://presales-dashboard-prototype.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="View the live project, hosted on Vercel (opens in a new tab)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>View the live project<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a><a class="btn ghost sm proto-link" href="https://www.figma.com/proto/aR98361vWmfGRVYaOttGU4/Pre-Sales-Dashboard-Hi-Fidelity?node-id=472-33427&amp;p=f&amp;t=jyFs7vi28x9gA9Ke-1&amp;scaling=min-zoom&amp;content-scaling=fixed&amp;page-id=472%3A3556&amp;starting-point-node-id=472%3A33427&amp;show-proto-sidebar=1" target="_blank" rel="noopener noreferrer" aria-label="Open the Figma hi-fi prototype (opens in a new tab)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg>Figma hi-fi prototype<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div>
     </div>
     <div class="final">
       <div data-r>
@@ -1710,7 +1712,7 @@ const PINS=[["process",".dd"],["problem",".rc"],["evidence",'[aria-label="Eviden
     dots.className="pin-dots"; dots.setAttribute("aria-hidden","true");
     dots.innerHTML=Array.from({length:n},()=>"<i></i>").join("")+"<span>Keep scrolling</span>"; w.appendChild(dots);
     return {s,l,w,n,dots,last:-1,on:false};}).filter(Boolean);
-const STEP_PX=100; // scroll distance per step: about one mouse-wheel notch
+const STEP_PX=250; // scroll distance per step: about 2–3 mouse-wheel notches
 function setDots(p,i){ $$("i",p.dots).forEach((d,k)=>d.classList.toggle("on",k===i)); p.dots.lastElementChild.textContent=i<p.n-1?"Keep scrolling":"Continue down"; }
 function layoutPins(){
   const H=innerHeight;

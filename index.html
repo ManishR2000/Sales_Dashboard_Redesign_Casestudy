@@ -184,6 +184,11 @@ ul.clean li::before{content:"";position:absolute;left:0;top:.62em;width:7px;heig
 /* ===== slide: hero ===== */
 .hero{display:grid;grid-template-columns:1.25fr .9fr;gap:clamp(24px,4vw,64px);align-items:center}
 .hero h1{max-width:16ch}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
+.hero-links{display:flex;flex-wrap:wrap;gap:0 24px}
+.text-link{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:4px;min-height:44px;transition:text-decoration-color .25s}
+.text-link:hover{text-decoration-color:currentColor}
+.text-link svg{width:14px;height:14px;opacity:.7}
 .hero .roles{display:flex;flex-wrap:wrap;gap:8px}
 .hero-art{position:relative;aspect-ratio:1/1;max-width:460px;width:100%;justify-self:end}
 .hero-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;max-width:640px;font-size:14px;align-items:start}
@@ -651,7 +656,7 @@ body.lb-open{overflow:hidden}
           <div><b>Research</b><span>1,125 client entries audited</span></div>
           <div><b>Impact</b><span>Weekly reporting cut from ~2.5&nbsp;h to zero</span></div>
         </div>
-        <div data-r><button class="btn" data-go="process">Start the story <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>
+        <div class="hero-actions" data-r><button class="btn" data-go="process">Start the story <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button><span class="hero-links"><a class="text-link" href="https://presales-dashboard-prototype.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Live project (opens in a new tab)">Live project<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a><a class="text-link" href="https://www.figma.com/proto/aR98361vWmfGRVYaOttGU4/Pre-Sales-Dashboard-Hi-Fidelity?node-id=472-33427&amp;p=f&amp;t=jyFs7vi28x9gA9Ke-1&amp;scaling=min-zoom&amp;content-scaling=fixed&amp;page-id=472%3A3556&amp;starting-point-node-id=472%3A33427&amp;show-proto-sidebar=1" target="_blank" rel="noopener noreferrer" aria-label="Figma hi-fi prototype (opens in a new tab)">Figma prototype<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></span></div>
       </div>
       <div class="hero-art" data-r>
         <svg viewBox="0 0 460 460" role="img" aria-label="Illustration: Sales, Graphics and Admin feeding one shared dashboard">

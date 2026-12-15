@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pre-sales dashboard redesign · UX case study</title>
+<title>Pre-sales dashboard redesign - UX case study</title>
 <meta name="description" content="UX case study: redesigning how a pre-sales team records work and reads performance.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -640,7 +640,7 @@ body.lb-open{overflow:hidden}
 
 <main class="deck" id="deck" tabindex="-1">
 
-<!-- ================= 1 · HERO ================= -->
+<!-- ================= 1. HERO ================= -->
 <section class="slide" id="intro" data-act="Context" data-dark aria-label="Introduction">
   <div class="wrap">
     <div class="hero">
@@ -683,7 +683,7 @@ body.lb-open{overflow:hidden}
   </div>
 </section>
 
-<!-- ================= 2 · PROCESS ================= -->
+<!-- ================= 2. PROCESS ================= -->
 <section class="slide" id="process" data-act="Context" aria-label="My process">
   <div class="wrap">
     <div class="head">
@@ -716,7 +716,7 @@ body.lb-open{overflow:hidden}
   </div>
 </section>
 
-<!-- ================= 3 · PROBLEM ================= -->
+<!-- ================= 3. PROBLEM ================= -->
 <section class="slide" id="problem" data-act="Problem" aria-label="The problem">
   <div class="wrap">
     <div class="head">
@@ -740,7 +740,7 @@ body.lb-open{overflow:hidden}
   </div>
 </section>
 
-<!-- ================= 4 · EVIDENCE ================= -->
+<!-- ================= 4. EVIDENCE ================= -->
 <section class="slide" id="evidence" data-act="Problem" aria-label="The evidence">
   <div class="wrap">
     <div class="head">
@@ -790,7 +790,7 @@ body.lb-open{overflow:hidden}
   </div>
 </section>
 
-<!-- ================= 5 · PEOPLE ================= -->
+<!-- ================= 5. PEOPLE ================= -->
 <section class="slide" id="people" data-act="Problem" aria-label="The people">
   <div class="wrap">
     <div class="head">
@@ -802,7 +802,7 @@ body.lb-open{overflow:hidden}
   </div>
 </section>
 
-<!-- ================= 6 · DIRECTION ================= -->
+<!-- ================= 6. DIRECTION ================= -->
 <section class="slide" id="direction" data-act="Thinking" aria-label="From research to direction">
   <div class="wrap">
     <div class="head">
@@ -820,7 +820,7 @@ body.lb-open{overflow:hidden}
   </div>
 </section>
 
-<!-- ================= 7 · DECISIONS ================= -->
+<!-- ================= 7. DECISIONS ================= -->
 <section class="slide" id="decisions" data-act="Thinking" aria-label="Decisions and trade-offs">
   <div class="wrap">
     <div class="head">
@@ -843,7 +843,7 @@ body.lb-open{overflow:hidden}
   </div>
 </section>
 
-<!-- ================= 8 · TURNING POINTS ================= -->
+<!-- ================= 8. TURNING POINTS ================= -->
 <section class="slide" id="turning-points" data-act="Thinking" data-dark aria-label="Turning points">
   <div class="wrap">
     <div class="head">
@@ -862,7 +862,7 @@ body.lb-open{overflow:hidden}
   </div>
 </section>
 
-<!-- ================= 9 · STRUCTURE ================= -->
+<!-- ================= 9. STRUCTURE ================= -->
 <section class="slide" id="structure" data-act="Design" aria-label="Structure and flows">
   <div class="wrap">
     <div class="head">
@@ -880,7 +880,7 @@ body.lb-open{overflow:hidden}
   </div>
 </section>
 
-<!-- ================= 10 · TESTING ================= -->
+<!-- ================= 10. TESTING ================= -->
 <section class="slide" id="testing" data-act="Design" aria-label="Testing and refining">
   <div class="wrap">
     <div class="head">
@@ -907,7 +907,7 @@ body.lb-open{overflow:hidden}
   </div>
 </section>
 
-<!-- ================= 11 · FINAL DESIGN ================= -->
+<!-- ================= 11. FINAL DESIGN ================= -->
 <section class="slide" id="final-design" data-act="Design" aria-label="The final design">
   <div class="wrap">
     <div class="head">
@@ -938,7 +938,7 @@ body.lb-open{overflow:hidden}
   </div>
 </section>
 
-<!-- ================= 12 · REAL USE ================= -->
+<!-- ================= 12. REAL USE ================= -->
 <section class="slide" id="real-use" data-act="Design" aria-label="Built for real use">
   <div class="wrap">
     <div class="head">
@@ -969,7 +969,7 @@ body.lb-open{overflow:hidden}
   </div>
 </section>
 
-<!-- ================= 13 · OUTCOMES ================= -->
+<!-- ================= 13. OUTCOMES ================= -->
 <section class="slide" id="outcomes" data-act="Impact" data-dark aria-label="Outcomes">
   <div class="wrap">
     <div class="head">
@@ -1002,7 +1002,7 @@ body.lb-open{overflow:hidden}
   </div>
 </section>
 
-<!-- ================= 14 · LEARNINGS ================= -->
+<!-- ================= 14. LEARNINGS ================= -->
 <section class="slide" id="learnings" data-act="Impact" aria-label="What I learned">
   <div class="wrap">
     <div class="head">
@@ -1026,7 +1026,7 @@ body.lb-open{overflow:hidden}
   </div>
 </section>
 
-<!-- ================= 15 · AI ================= -->
+<!-- ================= 15. AI ================= -->
 <section class="slide" id="ai" data-act="Impact" aria-label="How I work with AI">
   <div class="wrap">
     <div class="head">
@@ -1659,7 +1659,7 @@ function stagger(slide){
     ["learnings","Select each stage to read what I learned",0]];
   HINTS.forEach(([id,text,alt])=>{ const h=document.getElementById(id)&&document.getElementById(id).querySelector(".head"); if(!h) return;
     const p=document.createElement("p"); p.className="try-hint"+(alt?" alt":""); p.setAttribute("data-r","");
-    p.innerHTML=ICON+"<span>"+text+" <small>· or keep scrolling</small></span>"; h.appendChild(p); }); }
+    p.innerHTML=ICON+"<span>"+text+" <small>- or keep scrolling</small></span>"; h.appendChild(p); }); }
 
 const slides=$$(".slide"), total=slides.length;
 const cur=$("#cur"), tot=$("#tot"), bar=$(".progress i"), pbar=$(".progress"), actNow=$(".act-now");

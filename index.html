@@ -439,15 +439,15 @@ details.choice summary span s{text-decoration-color:var(--magenta);text-decorati
 .compare .tagl{left:12px}.compare .tagr{right:12px;background:var(--grad)}
 .compare input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
 .compare:has(input:focus-visible){outline:3px solid var(--pink);outline-offset:3px}
-.compare .zoom{position:absolute;right:12px;bottom:12px;z-index:4;display:inline-flex;align-items:center;gap:6px;background:var(--indigo);color:#fff;font-size:14px;font-weight:700;padding:8px 14px;border-radius:999px;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}
-.compare:hover .zoom,.compare .zoom:focus-visible,.compare:has(input:focus-visible) .zoom{opacity:1;transform:none}
-@media (hover:none){.compare .zoom{opacity:1;transform:none}}
+/* same round icon button as the other pictures, at every screen size */
+.compare .zoom{position:absolute;right:14px;bottom:14px;z-index:4;width:48px;height:48px;display:grid;place-items:center;background:var(--indigo);color:#fff;border-radius:50%;box-shadow:0 6px 18px rgba(36,16,70,.28);opacity:.9;transition:transform .2s,background .2s,opacity .2s}
+.compare:hover .zoom,.compare .zoom:focus-visible,.compare:has(input:focus-visible) .zoom{opacity:1;transform:scale(1.08);background:var(--violet)}
 .compare-notes{display:grid;grid-template-columns:1fr;gap:40px}
 .compare-notes h4{font-size:15px;margin-bottom:6px;color:var(--pink-text)}
 .compare-notes ul{border-top:2px solid rgba(255,255,255,.4)}
 .compare-notes li:last-child{border-bottom:0}
 .compare-notes li{padding:10px 0;border-bottom:1px solid var(--line-dark);font-size:15.5px;color:var(--on-dark)}
-@media (max-width:760px){.compare-notes{grid-template-columns:1fr}.compare .zoom{opacity:1;transform:none}}
+@media (max-width:760px){.compare-notes{grid-template-columns:1fr}}
 .ba h3{font-size:clamp(24px,2.2vw,30px);font-stretch:112%;font-weight:800;margin:18px 0 12px}
 .ba ul{border-top:1px solid var(--line-dark)}
 .ba li{padding:12px 0;border-bottom:1px solid var(--line-dark);font-size:16px}
@@ -883,7 +883,7 @@ dialog img{width:100%}
       <span class="tagl">Before</span><span class="tagr">After</span>
       <div class="handle" aria-hidden="true"></div>
       <input type="range" min="0" max="100" value="50" aria-label="Compare the old request form with the new one">
-      <button class="zoom" id="cmp-zoom" data-enlarge="oldform" data-title="Old form: Add work assignment" aria-label="Enlarge the old request form"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Enlarge</button>
+      <button class="zoom" id="cmp-zoom" data-enlarge="oldform" data-title="Old form: Add work assignment" aria-label="Enlarge the old request form"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
     </div>
     <div class="compare-notes">
       <div><h4>Old form</h4><ul><li>~31 fields, mostly mandatory</li><li>Names typed by hand</li><li>Codes like EE and EN, unexplained</li></ul></div>
@@ -1218,7 +1218,9 @@ function snap(root){const pr=root.getBoundingClientRect(),m=new Map();
 function fadeWords(c){const cs=getComputedStyle(c);
   if(c instanceof SVGElement||clear(cs.color)||!hasBox(cs)){go(c,[{opacity:0},{opacity:1}],FADE);return}
   // a box keeps its outline; only the words inside it fade in
-  [c,...c.querySelectorAll('*')].forEach(e=>{const col=getComputedStyle(e).color,v=(col.match(/[\d.]+/g)||[0,0,0]).slice(0,3).join(',');
+  // read every colour before any fade starts, so a bold part inside doesn't pick up its box's half-faded colour and lag behind
+  const els=[c,...c.querySelectorAll('*')],cols=els.map(e=>getComputedStyle(e).color);
+  els.forEach((e,k)=>{const col=cols[k],v=(col.match(/[\d.]+/g)||[0,0,0]).slice(0,3).join(',');
     go(e,[{color:`rgba(${v},0)`},{color:col}],{...FADE,duration:260})})}
 function morph(root,change){
   if(reduce||measuring||!root.firstElementChild||!root.getClientRects().length){change();return}

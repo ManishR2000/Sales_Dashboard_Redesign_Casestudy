@@ -113,8 +113,6 @@ a:hover .ext{transform:translate(2px,-2px)}
 .chip{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:var(--lav);font-size:14px;font-weight:600;color:var(--indigo-2)}
 .dark .chip{background:rgba(255,255,255,.1);color:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.panel-in{animation:pin .5s cubic-bezier(.34,1.4,.64,1)}
-@keyframes pin{from{opacity:0;transform:translate(var(--dx,0px),4px)}to{opacity:1;transform:none}}
 /* sliding pill: the selected tab's background springs from tab to tab */
 .seg.ind,.mini.ind{position:relative}
 .seg-ind{position:absolute;left:0;top:0;border-radius:999px;background:var(--indigo);pointer-events:none;z-index:0}
@@ -589,7 +587,6 @@ dialog img{width:100%}
 .trace svg.lines path.drawing{transition:stroke-dashoffset .9s cubic-bezier(.3,.6,.2,1) var(--ld,0ms),stroke .2s,opacity .2s}
 /* role flows: steps fill in order along the line */
 .flow li::after{background:linear-gradient(var(--violet),var(--violet)) 0 0/100% 100% no-repeat,var(--lav-2)}
-.sw.panel-in{animation-fill-mode:both}
 .flow.wait li::before{background:var(--lav-2);color:var(--indigo)}
 .flow.wait li::after{background-size:0 100%}
 .flow.go li::before{animation:stepin .4s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--i,0) * .22s)}
@@ -924,7 +921,7 @@ dialog img{width:100%}
       <details><summary>Written for the build</summary><ul><li>The team builds with AI coding tools, so the specs spell out rules and states, not just frames.</li></ul></details>
     </div>
   </div>
-  <p class="kbd-note"><svg viewBox="0 0 24 24" fill="none" stroke="#3a1f7a" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>This case study follows the same rules: it works with the keyboard alone, shows a visible focus ring, and turns motion off for anyone who asks their device to reduce it.</p>
+  <p class="kbd-note"><svg viewBox="0 0 24 24" fill="none" stroke="#3a1f7a" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>This case study follows the same rules: it works with the keyboard alone, outlines whatever has keyboard focus, and keeps motion subtle, turning it off for anyone who asks their device to reduce it.</p>
 </div></section>
 
 <!-- ======================= HI-FI TESTING ======================= -->
@@ -1172,16 +1169,16 @@ const LEARN=[
 
 /* ---------- tab helper: click, arrow keys, roving tabindex ---------- */
 /* panels keep the height of their tallest option, so switching never makes the page jump */
-const locks=[];let animDir=0;
+const locks=[];
 function lockAll(){locks.forEach(f=>f())}
 let lockW=innerWidth;addEventListener('resize',()=>{if(innerWidth===lockW)return;lockW=innerWidth;clearTimeout(lockAll.t);lockAll.t=setTimeout(lockAll,150)});
 if(document.fonts)document.fonts.ready.then(lockAll);addEventListener('load',lockAll);
 function tabs(list,btns,onSel,start,panel){
   let cur=start||0;
-  const sel=i=>{animDir=i>cur?1:i<cur?-1:0;cur=i;btns.forEach((b,k)=>{b.setAttribute('aria-selected',k===i);b.tabIndex=k===i?0:-1;b.classList.toggle('on',k===i)});onSel(i);animDir=0;if(list&&list.classList.contains('seg'))slide(list)};
-  if(panel)locks.push(()=>{const keep=cur;panel.style.minHeight='';let m=0;
+  const sel=i=>{cur=i;btns.forEach((b,k)=>{b.setAttribute('aria-selected',k===i);b.tabIndex=k===i?0:-1;b.classList.toggle('on',k===i)});onSel(i);if(list&&list.classList.contains('seg'))slide(list)};
+  if(panel)locks.push(()=>{const keep=cur;panel.style.minHeight='';let m=0;measuring=true;
     btns.forEach((b,k)=>{onSel(k);m=Math.max(m,panel.offsetHeight)});
-    sel(keep);panel.classList.remove('panel-in');panel.style.minHeight=m+'px'});
+    sel(keep);measuring=false;panel.style.minHeight=m+'px'});
   btns.forEach((b,i)=>{
     b.addEventListener('click',()=>sel(i));
     b.addEventListener('keydown',e=>{
@@ -1200,7 +1197,69 @@ function slide(g){if(!g)return;let ind=g.querySelector(':scope > .seg-ind');
   if(!g.dataset.ready){ind.getBoundingClientRect();requestAnimationFrame(()=>requestAnimationFrame(()=>g.dataset.ready=1))}}
 const reslide=()=>$$('.seg.ind,.mini.ind').forEach(g=>{delete g.dataset.ready;slide(g)});
 addEventListener('resize',reslide);addEventListener('load',reslide);if(document.fonts)document.fonts.ready.then(reslide);
-const anim=el=>{if(reduce)return;el.style.setProperty('--dx',(animDir*28)+'px');el.classList.remove('panel-in');void el.offsetWidth;el.classList.add('panel-in')};
+/* ---------- morph, like Smart Animate in Figma or Morph in PowerPoint ----------
+   Parts that exist in both states are paired up by their place in the layout. A paired part stays where it is,
+   or glides to its new spot; a box that grew opens out from its old size; colours blend; only words that changed
+   fade in, and a box keeps its outline while its words change. New parts fade in; parts that are gone fade out where they were. */
+let measuring=false;
+const GST=['display','boxSizing','paddingTop','paddingRight','paddingBottom','paddingLeft','marginTop','marginRight','marginBottom','marginLeft','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','borderTopStyle','borderRightStyle','borderBottomStyle','borderLeftStyle','borderTopColor','borderRightColor','borderBottomColor','borderLeftColor','borderRadius','backgroundColor','backgroundImage','color','fontFamily','fontSize','fontWeight','fontStretch','fontStyle','lineHeight','letterSpacing','textDecorationLine','textDecorationColor','textAlign','whiteSpace','alignItems','justifyContent','gap','gridTemplateColumns','flexDirection','flexWrap','boxShadow'];
+const EASE='cubic-bezier(.2,.7,.2,1)';
+const kids=el=>Array.from(el.children).filter(c=>!c.classList.contains('mghost'));
+const clear=c=>c==='transparent'||/rgba\([^)]*,\s*0\)$/.test(c);
+const hasBox=cs=>!clear(cs.backgroundColor)||cs.backgroundImage!=='none'||parseFloat(cs.borderTopWidth)>0||parseFloat(cs.borderLeftWidth)>0;
+const go=(el,k,o)=>{const a=el.animate(k,o);a.id='m';return a};
+const FADE={duration:240,delay:100,easing:'ease-out',fill:'backwards'};
+// a part is paired with the part in the same place with the same tag and first class, like Figma pairs layers by name
+const key=(c,i)=>'/'+i+c.tagName+'.'+(c.classList[0]||'');
+function snap(root){const pr=root.getBoundingClientRect(),m=new Map();
+  (function rec(el,path){kids(el).forEach((c,i)=>{const p=path+key(c,i),r=c.getBoundingClientRect(),cs=getComputedStyle(c),st={};GST.forEach(k=>st[k]=cs[k]);
+    m.set(p,{el:c,x:r.left-pr.left,y:r.top-pr.top,w:r.width,h:r.height,text:c.textContent,st});rec(c,p)})})(root,'');
+  return m}
+function fadeWords(c){const cs=getComputedStyle(c);
+  if(c instanceof SVGElement||clear(cs.color)||!hasBox(cs)){go(c,[{opacity:0},{opacity:1}],FADE);return}
+  // a box keeps its outline; only the words inside it fade in
+  [c,...c.querySelectorAll('*')].forEach(e=>{const col=getComputedStyle(e).color,v=(col.match(/[\d.]+/g)||[0,0,0]).slice(0,3).join(',');
+    go(e,[{color:`rgba(${v},0)`},{color:col}],{...FADE,duration:260})})}
+function morph(root,change){
+  if(reduce||measuring||!root.firstElementChild||!root.getClientRects().length){change();return}
+  const old=snap(root);
+  root.querySelectorAll('.mghost').forEach(g=>g.remove());
+  root.querySelectorAll('*').forEach(e=>e.getAnimations().forEach(a=>{if(a.id==='m')a.cancel()}));
+  change();
+  if(getComputedStyle(root).position==='static')root.style.position='relative';
+  const pr=root.getBoundingClientRect(),used=new Set();
+  (function rec(el,path,pd){kids(el).forEach((c,i)=>{const p=path+key(c,i),o=old.get(p);
+    if(!o){go(c,[{opacity:0},{opacity:1}],FADE);return}
+    used.add(p);
+    const r=c.getBoundingClientRect(),cs=getComputedStyle(c),d=[o.x-(r.left-pr.left),o.y-(r.top-pr.top)];let eff=pd;
+    if(cs.display!=='inline'&&cs.display!=='contents'){const dx=d[0]-pd[0],dy=d[1]-pd[1];
+      if(Math.abs(dx)>.5||Math.abs(dy)>.5){go(c,[{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:360,easing:EASE});eff=d}}
+    if(hasBox(cs)){const gw=r.width-o.w,gh=r.height-o.h,rad=cs.borderRadius;
+      if(gw>1||gh>1)go(c,[{clipPath:`inset(0 ${Math.max(0,gw)}px ${Math.max(0,gh)}px 0 round ${rad})`},{clipPath:`inset(0 0 0 0 round ${rad})`}],{duration:360,easing:EASE});
+      if(o.st.backgroundColor!==cs.backgroundColor||o.st.borderTopColor!==cs.borderTopColor)
+        go(c,[{backgroundColor:o.st.backgroundColor,borderColor:o.st.borderTopColor},{backgroundColor:cs.backgroundColor,borderColor:cs.borderTopColor}],{duration:300,easing:'ease-out'})}
+    if(c.textContent===o.text){if(o.st.color!==cs.color)go(c,[{color:o.st.color},{color:cs.color}],{duration:300,easing:'ease-out'});rec(c,p,eff);return}
+    // words changed: look inside a container, fade the words of a part that holds text itself
+    const direct=Array.from(c.childNodes).some(n=>n.nodeType===3&&n.textContent.trim());
+    if(!direct&&c.children.length&&!(c instanceof SVGElement)){rec(c,p,eff);return}
+    for(const k of old.keys())if(k.startsWith(p+'/'))used.add(k);
+    fadeWords(c)})})(root,'',[0,0]);
+  // parts that are gone fade out where they were
+  const style=(e,q)=>{const s=old.get(q);if(s)Object.assign(e.style,s.st);kids(e).forEach((k,j)=>style(k,q+key(k,j)))};
+  for(const [p,o] of old){if(used.has(p))continue;const pp=p.slice(0,p.lastIndexOf('/'));if(pp&&!used.has(pp))continue;
+    const g=o.el;if(g.isConnected)continue;
+    style(g,p);Object.assign(g.style,{position:'absolute',left:o.x+'px',top:o.y+'px',width:o.w+'px',height:o.h+'px',margin:'0',pointerEvents:'none',transform:'none'});
+    g.classList.add('mghost');g.setAttribute('aria-hidden','true');root.append(g);
+    go(g,[{opacity:1},{opacity:0}],{duration:130,easing:'ease-in',fill:'forwards'}).onfinish=()=>g.remove()}
+}
+const put=(el,html)=>morph(el,()=>{el.innerHTML=html});
+/* the screen picture cross-fades: the old one stays on top until the new one is ready, then fades away */
+function swapImg(img,src){if(reduce||measuring||img.getAttribute('src')===src){img.src=src;return}
+  img.parentElement.querySelectorAll('.mghost').forEach(g=>g.remove());
+  const g=img.cloneNode();g.removeAttribute('id');g.alt='';g.classList.add('mghost');g.setAttribute('aria-hidden','true');
+  Object.assign(g.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',objectPosition:'top',pointerEvents:'none'});
+  img.after(g);img.src=src;
+  (img.decode?img.decode():Promise.resolve()).catch(()=>{}).then(()=>go(g,[{opacity:1},{opacity:0}],{duration:300,easing:'ease-out',fill:'forwards'}).onfinish=()=>g.remove())}
 /* run fn once, the first time el comes into view; with reduced motion it runs at once (instant = true) */
 function onView(el,fn,opt){if(!el)return;
   if(reduce||!('IntersectionObserver' in window))return fn(true);
@@ -1208,17 +1267,22 @@ function onView(el,fn,opt){if(!el)return;
 
 /* ---------- hero: type the work name, light up the parts ---------- */
 (function(){
-  const word='CoreBanking',el=$('#typed'),parts=$$('.result [data-p]');
-  if(reduce){parts.forEach(p=>p.classList.add('on'));return}
-  el.textContent='';parts.forEach(p=>p.style.color='#c9c6dd');
-  let i=0;setTimeout(function t(){el.textContent=word.slice(0,++i);if(i<word.length)setTimeout(t,70+Math.random()*60);else parts.forEach((p,k)=>setTimeout(()=>{p.style.color='';p.classList.add('on')},200+k*220))},700);
+  const word='CoreBanking',el=$('#typed'),parts=$$('.result [data-p]'),tp=$('.result .tp'),res=$('.result');
+  // region, date and client are already picked, so their part of the name shows at once
+  parts.forEach(p=>p.classList.add('on'));
+  if(reduce)return;
+  // keep the box at its full height so nothing below moves while the name types
+  res.style.minHeight=res.offsetHeight+'px';
+  el.textContent='';tp.textContent='';
+  // each letter typed in the field appears in the generated name at the same moment
+  let i=0;setTimeout(function t(){const s=word.slice(0,++i);el.textContent=s;tp.textContent=s;if(i<word.length)setTimeout(t,70+Math.random()*60)},700);
 })();
 
 /* ---------- process ---------- */
 (function(){
   const ph=$$('.dd-svg .ph'),panel=$('#phase');
   tabs(null,ph,i=>{const p=PHASES[i];ph.forEach((g,k)=>g.classList.toggle('on',k===i));
-    panel.innerHTML=`<p class="stage">${p.stage}</p><h3>${p.name}</h3><p>${p.text}</p><ul class="did">${p.did.map(d=>`<li>${d}</li>`).join('')}</ul><div class="chips">${p.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>`;anim(panel)},0,panel);
+    put(panel,`<p class="stage">${p.stage}</p><h3>${p.name}</h3><p>${p.text}</p><ul class="did">${p.did.map(d=>`<li>${d}</li>`).join('')}</ul><div class="chips">${p.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>`)},0,panel);
 })();
 
 /* ---------- problem ---------- */
@@ -1226,14 +1290,14 @@ function onView(el,fn,opt){if(!el)return;
   const box=$('#symp'),panel=$('#symp-panel');
   box.innerHTML=PROBLEMS.map(p=>`<button role="tab"><b>${p.title}</b><span>${p.who}</span></button>`).join('');
   tabs(box,$$('button',box),i=>{const p=PROBLEMS[i];
-    panel.innerHTML=`<div><div class="stat">${p.stat}</div><p class="stat-l">${p.statLabel}</p></div><div><h3 style="font-size:24px;font-stretch:110%;font-weight:800">${p.title}</h3><p style="margin-top:10px;font-size:17px">${p.text}</p>${p.quote?`<blockquote>“${p.quote}”<cite>${p.cite}</cite></blockquote>`:`<p style="margin-top:20px;padding-left:16px;border-left:3px solid var(--magenta);font-weight:600">${p.note}</p>`}</div>`;anim(panel)},0,panel);
+    put(panel,`<div><div class="stat">${p.stat}</div><p class="stat-l">${p.statLabel}</p></div><div><h3 style="font-size:24px;font-stretch:110%;font-weight:800">${p.title}</h3><p style="margin-top:10px;font-size:17px">${p.text}</p>${p.quote?`<blockquote>“${p.quote}”<cite>${p.cite}</cite></blockquote>`:`<p style="margin-top:20px;padding-left:16px;border-left:3px solid var(--magenta);font-weight:600">${p.note}</p>`}</div>`)},0,panel);
 })();
 
 /* ---------- evidence: audit bar ---------- */
 (function(){
   const bs=$$('#stack button'),note=$('#audit-note'),def=note.innerHTML;
   bs.forEach((b,i)=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';bs.forEach(x=>x.setAttribute('aria-pressed','false'));
-    if(on){b.setAttribute('aria-pressed','true');note.innerHTML=AUDIT[i]}else note.innerHTML=def}));
+    if(on)b.setAttribute('aria-pressed','true');morph(note.parentElement,()=>{note.innerHTML=on?AUDIT[i]:def})}));
   locks.push(()=>{const keep=note.innerHTML;note.style.minHeight='';let m=0;[def,...AUDIT].forEach(h=>{note.innerHTML=h;m=Math.max(m,note.offsetHeight)});note.innerHTML=keep;note.style.minHeight=m+'px'});locks[locks.length-1]();
 })();
 
@@ -1242,7 +1306,7 @@ function onView(el,fn,opt){if(!el)return;
   const box=$('#journey'),panel=$('#j-panel');
   box.innerHTML=JOURNEY.map((j,i)=>`<button role="tab" class="${j.peak?'peak':''}" style="--m:${j.m};--d:${i*120}ms"><div class="bar"><i></i></div><b>${i+1}. ${j.t}</b><span>${j.s}</span></button>`).join('');
   tabs(box,$$('button',box),i=>{const j=JOURNEY[i];
-    panel.innerHTML=`<span class="n">${i+1}.</span><div><h4>${j.t} <span class="small" style="font-weight:500">${j.s}</span></h4><p>${j.text}</p></div><span class="tag ${j.peak?'hot':''}">${j.tag}</span>`;anim(panel)},3,panel);
+    put(panel,`<span class="n">${i+1}.</span><div><h4>${j.t} <span class="small" style="font-weight:500">${j.s}</span></h4><p>${j.text}</p></div><span class="tag ${j.peak?'hot':''}">${j.tag}</span>`)},3,panel);
   // bars rise one after another the first time the chart is seen
   if(!reduce)box.classList.add('pend');
   onView(box,()=>box.classList.remove('pend'),{rootMargin:'0px 0px -25% 0px'});
@@ -1302,7 +1366,7 @@ $('#choices').innerHTML=CHOICES.map(c=>`<details class="choice"><summary><b>${c.
   const t=$('#lvl-tabs'),panel=$('#levels');
   t.innerHTML=LEVELS.map(l=>`<button role="tab">${l.k}. ${l.n}</button>`).join('');
   tabs(t,$$('button',t),i=>{const l=LEVELS[i];
-    panel.innerHTML=`<p class="note">${l.note}</p><div class="fchips">${l.f.map(f=>`<span class="fchip">${f}</span>`).join('')}</div>${l.auto?`<div class="auto-row"><span>Written by the system:</span>${l.auto.map(a=>`<span class="fchip auto">${a}</span>`).join('')}</div>`:''}`;anim(panel)},0,panel);
+    put(panel,`<p class="note">${l.note}</p><div class="fchips">${l.f.map(f=>`<span class="fchip">${f}</span>`).join('')}</div>${l.auto?`<div class="auto-row"><span>Written by the system:</span>${l.auto.map(a=>`<span class="fchip auto">${a}</span>`).join('')}</div>`:''}`)},0,panel);
 })();
 
 /* ---------- moments ---------- */
@@ -1310,7 +1374,7 @@ $('#choices').innerHTML=CHOICES.map(c=>`<details class="choice"><summary><b>${c.
   const t=$('#mtabs'),panel=$('#mpanel');
   t.innerHTML=TPS.map(m=>`<button role="tab"><small>${m.stage}</small><b>${m.title}</b></button>`).join('');
   tabs(t,$$('button',t),i=>{const m=TPS[i];
-    panel.innerHTML=`<div><p class="lead">${m.sub}</p><ol class="msteps">${m.steps.map(s=>`<li><h3 class="h4">${s[0]}</h3><p>${s[1]}</p></li>`).join('')}</ol></div><div class="mvis">${m.visual}<p class="principle"><b>Principle</b>${m.principle}</p></div>`;anim(panel)},0,panel);
+    put(panel,`<div><p class="lead">${m.sub}</p><ol class="msteps">${m.steps.map(s=>`<li><h3 class="h4">${s[0]}</h3><p>${s[1]}</p></li>`).join('')}</ol></div><div class="mvis">${m.visual}<p class="principle"><b>Principle</b>${m.principle}</p></div>`)},0,panel);
 })();
 
 /* ---------- structure ---------- */
@@ -1325,7 +1389,7 @@ $('#choices').innerHTML=CHOICES.map(c=>`<details class="choice"><summary><b>${c.
     inside.innerHTML=`<h3>${r.k}</h3><p>${r.s}</p><div class="chips">${r.inside.map(c=>`<span class="chip">${c}</span>`).join('')}</div>`;
     r.paths.forEach((p,n)=>{const box=paths[n],ol=$('ol',box);$('h4',box).textContent=p.h;ol.style.setProperty('--start',p.cont||0);
       $$('li',ol).forEach((li,k)=>{$('b',li).textContent=p.steps[k][0];$('span',li).textContent=p.steps[k][1]})})}
-  tabs(t,$$('button',t),i=>{cur=i;fill(i);$$('.sw',panel).forEach((el,k)=>{el.style.animationDelay=(k*25)+'ms';anim(el)})},0);
+  tabs(t,$$('button',t),i=>{cur=i;morph(panel,()=>fill(i))},0);
   // each box keeps the height of its fullest role, so the outlines never move
   locks.push(()=>{boxes.forEach(b=>b.style.minHeight='');const m=boxes.map(()=>0);
     ROLES.forEach((r,i)=>{fill(i);boxes.forEach((b,k)=>m[k]=Math.max(m[k],b.offsetHeight))});
@@ -1336,7 +1400,7 @@ $('#choices').innerHTML=CHOICES.map(c=>`<details class="choice"><summary><b>${c.
 
 /* ---------- validate: before / after toggles ---------- */
 $('#refines').innerHTML=REFINES.map((r,i)=>`<div class="refine"><div class="top2"><h4>${r.h}</h4><div class="mini" role="group" aria-label="${r.h}"><button aria-pressed="false" data-k="before">Before</button><button aria-pressed="true" data-k="after">After</button></div></div><p class="after" aria-live="polite">${r.after}</p></div>`).join('');
-$$('#refines .refine').forEach((card,i)=>{const p=$('p',card);slide($('.mini',card));$$('button',card).forEach(b=>b.addEventListener('click',()=>{$$('button',card).forEach(x=>x.setAttribute('aria-pressed',x===b));slide($('.mini',card));const k=b.dataset.k;p.textContent=REFINES[i][k];p.className=k==='after'?'after':''}))});
+$$('#refines .refine').forEach((card,i)=>{const p=$('p',card);slide($('.mini',card));$$('button',card).forEach(b=>b.addEventListener('click',()=>{$$('button',card).forEach(x=>x.setAttribute('aria-pressed',x===b));slide($('.mini',card));const k=b.dataset.k;morph(card,()=>{p.textContent=REFINES[i][k];p.className=k==='after'?'after':''})}))});
   locks.push(()=>{$$('#refines .refine').forEach((card,i)=>{const p=$('p',card),txt=p.textContent,cls=p.className;p.style.minHeight='';let m=0;
     [['before',''],['after','after']].forEach(([k,c])=>{p.textContent=REFINES[i][k];p.className=c;m=Math.max(m,p.offsetHeight)});
     p.textContent=txt;p.className=cls;p.style.minHeight=m+'px'})});locks[locks.length-1]();
@@ -1345,8 +1409,8 @@ $$('#refines .refine').forEach((card,i)=>{const p=$('p',card);slide($('.mini',ca
 (function(){
   const t=$('#screen-tabs'),img=$('#screen-img'),btn=$('#screen-btn'),notes=$('#snotes');
   t.innerHTML=SCREENS.map(s=>`<button role="tab">${s.k}</button>`).join('');
-  tabs(t,$$('button',t),i=>{const s=SCREENS[i];img.src=`img/${s.shot}.webp`;img.alt=ALT[s.shot];btn.dataset.enlarge=s.shot;btn.dataset.title=s.cap;btn.setAttribute('aria-label',`Enlarge: ${s.cap}`);anim(img);
-    notes.innerHTML=`<h3>${s.cap}</h3><p>${s.sub}</p><ul>${s.notes.map(n=>`<li>${n}</li>`).join('')}</ul>`;anim(notes)},0,notes);
+  tabs(t,$$('button',t),i=>{const s=SCREENS[i];swapImg(img,`img/${s.shot}.webp`);img.alt=ALT[s.shot];btn.dataset.enlarge=s.shot;btn.dataset.title=s.cap;btn.setAttribute('aria-label',`Enlarge: ${s.cap}`);
+    put(notes,`<h3>${s.cap}</h3><p>${s.sub}</p><ul>${s.notes.map(n=>`<li>${n}</li>`).join('')}</ul>`)},0,notes);
   // compare slider: drag the centre handle (or use arrow keys) to reveal old vs new
   const cmp=$('#compare'),range=$('input',cmp),zoom=$('#cmp-zoom'),tl=$('.tagl',cmp),tr=$('.tagr',cmp);
   const set=()=>{const v=+range.value;cmp.style.setProperty('--pos',v+'%');
@@ -1406,7 +1470,7 @@ $$('#refines .refine').forEach((card,i)=>{const p=$('p',card);slide($('.mini',ca
 (function(){
   const t=$('#learn-tabs'),panel=$('#learn');
   t.innerHTML=LEARN.map(l=>`<button role="tab">${l.k}</button>`).join('');
-  tabs(t,$$('button',t),i=>{panel.innerHTML=LEARN[i].items.map(x=>`<div class="lcard"><h3 class="h4">${x[0]}</h3><p>${x[1]}</p></div>`).join('');anim(panel)},0,panel);
+  tabs(t,$$('button',t),i=>{put(panel,LEARN[i].items.map(x=>`<div class="lcard"><h3 class="h4">${x[0]}</h3><p>${x[1]}</p></div>`).join(''))},0,panel);
 })();
 
 /* ---------- enlarge viewer ---------- */
@@ -1437,3 +1501,4 @@ $$('#refines .refine').forEach((card,i)=>{const p=$('p',card);slide($('.mini',ca
 </script>
 </body>
 </html>
+
